@@ -1287,7 +1287,7 @@ const caster = new THREE.Raycaster();
 
 function cookieBoardAction(local){
   if (!cookieBoardMesh) return false;
-  const x=(.5-local.x/3.18)*1200, y=(.5-local.y/2.38)*900;
+  const x=(.5+local.x/3.18)*1200, y=(.5-local.y/2.38)*900;
   if (x>125 && x<455 && y>280 && y<620){ cookieSave.cookies+=cookieSave.perClick; saveCookies(); renderCookies(); return true; }
   if (x>600 && x<1100 && y>280 && y<455){
     if(cookieSave.cookies>=cookieSave.cursorCost){cookieSave.cookies-=cookieSave.cursorCost;cookieSave.perClick++;cookieSave.cursorCost=Math.ceil(cookieSave.cursorCost*1.65);saveCookies();renderCookies();} return true;
@@ -1970,13 +1970,14 @@ mapAnim.push(now => {
 
   // Physical cookie-clicker bakery board mounted on the lobby's back wall.
   {
-    const group = new THREE.Group(); group.position.set(-1.1,2.25,29.52); group.rotation.y = Math.PI; scene.add(group);
+    // Fixed wall mount: face the lobby and keep the board upright (never animate its rotation).
+    const group = new THREE.Group(); group.position.set(-1.1,2.25,29.52); group.rotation.set(0, Math.PI, 0); scene.add(group);
     const wood = lam(0x392316), trim = lam(0x6a4325), gold = lam(0xb78a4d);
     const backing = new THREE.Mesh(new THREE.BoxGeometry(3.55,2.72,.18), wood); backing.position.z = -.02; group.add(backing);
     const frame = new THREE.Mesh(new THREE.BoxGeometry(3.38,2.55,.12), trim); frame.position.z = .085; group.add(frame);
     const canvas = document.createElement('canvas'); canvas.width=1200; canvas.height=900;
     const ctx = canvas.getContext('2d');
-    const texture = new THREE.CanvasTexture(canvas); texture.anisotropy = renderer.capabilities.getMaxAnisotropy(); texture.wrapS=THREE.RepeatWrapping; texture.repeat.x=-1; texture.offset.x=1;
+    const texture = new THREE.CanvasTexture(canvas); texture.anisotropy = renderer.capabilities.getMaxAnisotropy(); texture.wrapS=THREE.ClampToEdgeWrapping; texture.repeat.x=1; texture.offset.x=0;
     const face = new THREE.Mesh(new THREE.PlaneGeometry(3.18,2.38), new THREE.MeshBasicMaterial({map:texture}));
     face.position.z=.153; group.add(face); cookieBoardMesh=face;
     const postMat = lam(0x392316);
